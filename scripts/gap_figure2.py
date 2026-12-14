@@ -1,12 +1,9 @@
 """
-Geometric illustration for the SECOND n = 4 counterexample: the one the
-triangle inequalities do NOT repair.
+Figure 4 of the paper: the n = 4 counterexample (Example 4, instance (3))
+projected onto (objective value, triangle-inequality slack).
 
-This is the companion to `gap_figure.py`, which draws the same projection for
-Rick's instance.  There, cutting the relaxation with a single triangle
-inequality moved its leftmost point from -13/4 back to 0, closing the gap
-exactly.  Here the same cut removes 99.9% of the gap and then stops, and the
-point of this figure is to make that residual visible.
+The figure shows how much of the relaxation gap the triangle inequalities
+remove (more than 99.9%) and that a small residual gap remains.
 
 --------------------------------------------------------------------------
 The instance
@@ -17,17 +14,15 @@ The instance
         [   0    0  -14    8 ]
 
 Submodular (all off-diagonals <= 0), indefinite, and structurally a path
-1-2-3-4: the non-adjacent couplings Q_13, Q_14, Q_24 all vanish.  It was found
-by an adversarial search seeded at the optimal solution of Rick's instance.
-The QP optimal value is 0, attained at x = 0 (complete enumeration of the 3^4
-KKT patterns in exact rational arithmetic); the relaxation of the paper attains
+1-2-3-4: the non-adjacent couplings Q_13, Q_14, Q_24 all vanish.  The QP
+optimal value is 0, attained at x = 0 (complete enumeration of the 3^4 KKT
+patterns in exact rational arithmetic); the relaxation of the paper attains
 approximately -0.1220566.
 
 --------------------------------------------------------------------------
 What is being drawn
 --------------------------------------------------------------------------
-Exactly the projection of `gap_figure.py`: the full bodies in the lifted space
-of (x, X) are mapped to the plane
+The full bodies in the lifted space of (x, X) are mapped to the plane
 
     t(x, X) = c'x + Q . X                        (the objective value itself)
     g(x, X) = x_3 + X_14 - X_13 - X_34           (a triangle-inequality slack)
@@ -35,8 +30,7 @@ of (x, X) are mapped to the plane
 so that the leftmost point of each shadow IS the optimal value of the
 corresponding problem, and g >= 0 is the triangle inequality
 X_13 + X_34 <= x_3 + X_14.  (At the relaxation's optimum exactly two triangle
-inequalities are violated, on the triples {1,2,4} and {1,3,4}, each by 0.0346 --
-the same two triples as in Rick's instance.)
+inequalities are violated, on the triples {1,2,4} and {1,3,4}, each by 0.0346.)
 
 Three bodies are drawn:
 
@@ -45,22 +39,18 @@ Three bodies are drawn:
                            inequalities;
     * exact hull QPB_4.
 
-Adding the ETRI1/2/3 inequalities of Anstreicher and Puges, and their conic
-strengthening, changes the middle body's leftmost point by less than 1e-7, so
-the picture would be unchanged; only TRI is drawn to keep this script
-self-contained.
-
 The main panel shows the large gap that the triangle inequalities remove.  The
 inset magnifies the neighbourhood of the origin by a factor of about 1000 to
 show what they leave behind: the TRI-strengthened body still reaches
 t = -0.0001432 < 0, while the hull stops exactly at t = 0.  That residual is
-not solver noise -- it is certified exactly in the accompanying note by a
-rational point that satisfies the PSD condition, all RLT, all 16 TRI and all
-400 ETRI inequalities, with objective -2483/20000000.
+not solver noise -- it is certified exactly by a rational point that
+satisfies the PSD condition, all RLT and all 16 triangle inequalities, with
+objective -14113/100000000 (see Section 6.4 of the paper and
+verify_counterexample.py, part B3).
 
 Dependencies: numpy, scipy, matplotlib, cvxpy (Clarabel).  No Gurobi or Mosek.
 
-Usage:  python gap_figure2.py --outbase gap_projection2
+Usage:  python gap_figure2.py --outbase ../results/gap_projection2
 """
 
 import argparse
