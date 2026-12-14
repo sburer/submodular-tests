@@ -39,23 +39,10 @@ reports Table 4 at the two optimal allocations only.
 
 `verify_counterexample.py --exact` checks the paper's central new claim, that
 the relaxation is not tight for n >= 4, in exact rational arithmetic, with no
-solver and no floating point. It:
-
-1. enumerates all 3^4 = 81 KKT active-set patterns of the box QP over the
-   rationals and confirms that the optimal value is 0, attained at x = 0
-   (the four patterns with singular reduced Hessians have inconsistent
-   stationarity systems);
-2. verifies that the point of Proposition 12 is feasible for the relaxation,
-   by checking that the five leading principal minors of its moment matrix are
-   strictly positive (1, 87/1024, 1659/1048576, 4221/536870912,
-   915/549755813888) and that it satisfies all upper and lower RLT bounds;
-3. evaluates its objective exactly as -109/1024, so the relaxation gap is at
-   least 109/1024 > 0.
-
-Without `--exact`, the script also uses Mosek to reproduce the optimal value
--0.1220566 of the relaxation, its rank-3 solution and active-set pattern,
-Table 6, and the exact rational certificate (objective -14113/100000000)
-against the relaxation strengthened by full RLT and the triangle inequalities.
+solver and no floating point: the optimal value of the box QP (by enumerating
+all 81 KKT active-set patterns), the feasibility of the point in
+Proposition 12, and the resulting gap. Without `--exact`, the script also uses
+Mosek to reproduce the numerical results of Section 6.4, including Table 6.
 
 ## Reproducibility
 
@@ -90,44 +77,14 @@ Mosek and Gurobi are commercial solvers. Both offer free academic licenses.
 
 ## Repository layout
 
-```text
-src/
-  define_constants.py          numerical tolerances
-  analysis_functions.py        instance generation, QP and SDP solves, structural analysis
-scripts/
-  tightness_figure.py          Figure 1
-  run_tests.py                 Figure 2
-  run_structure_search.py      Section 5.1 fixed-dimension search
-  run_pricing.py               Tables 2 and 3
-  run_allocation.py            Table 4
-  run_laplacian.py             Figure 3 and Table 5
-  verify_counterexample.py     Example 4, Proposition 12, Table 6
-  counterexample_numerics.py   the Mosek part of verify_counterexample.py
-  gap_figure2.py               Figure 4
-  run_sparsity.py              sparsity remark in the Conclusions
-results/
-  tightness_projection.pdf, .png   Figure 1
-  rel_gap_distribution.png         Figure 2
-  bounds1.csv, .pdf, .png          Figure 3
-  table5.csv, table5_raw.csv       Table 5 (summary and every instance)
-  gap_projection2.pdf, .png        Figure 4
-```
-
-The files in `results/` are the ones that appear in the paper.
-
-## The relative gap
-
-Several scripts report the relative gap
-
-```text
-rel_gap = (p - d) / max(1, |p + d| / 2)
-```
-
-where `p` is the optimal value of the QP and `d` is the dual objective value
-of the SDP relaxation. The dual value is used because weak duality makes it a
-rigorous lower bound, so the relative gap is nonnegative and is zero exactly
-when the relaxation is tight. Instances with a relative gap above 1e-4 are
-flagged as possible counterexamples.
+- `scripts/`: one script per result, as listed above. `counterexample_numerics.py`
+  holds the Mosek part of `verify_counterexample.py` and is not run directly.
+- `src/`: shared code (instance generation, QP and SDP solves, structural
+  analysis) and numerical tolerances. Scripts that use it add it to the
+  Python path themselves, so the repository needs no installation step.
+- `results/`: the figures as they appear in the paper, plus the data behind
+  Figure 3 (`bounds1.csv`) and Table 5 (`table5.csv`, and `table5_raw.csv`
+  with every instance).
 
 ## License
 
