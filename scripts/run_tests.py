@@ -23,7 +23,7 @@ if SRC_PATH not in sys.path:
 	sys.path.append(SRC_PATH)
 
 from analysis_functions import generate_instance, solve_qp, solve_sdp
-from define_constants import tol_rel_gap
+from define_constants import tol_general, tol_rel_gap
 import matplotlib.pyplot as plt
 
 def run_many_instances(n_lower: int = 4, n_upper: int = 20, seeds = range(1, 1001), reproducible: bool = True):
@@ -64,7 +64,11 @@ def run_many_instances(n_lower: int = 4, n_upper: int = 20, seeds = range(1, 100
 		if dval is None:
 			continue
 		denom = max(1.0, abs(pval + dval) / 2.0)
-		rel_gap = (pval - dval) / denom
+		# In exact arithmetic pval >= dval. Differences below tol_general are
+		# solver noise of either sign, so record their magnitude; a larger
+		# difference keeps its sign.
+		diff = pval - dval
+		rel_gap = (abs(diff) if abs(diff) < tol_general else diff) / denom
 
 		results[int(seed)] = {
 			"rel_gap": rel_gap,
@@ -116,10 +120,12 @@ if __name__ == "__main__":
 	else:
 		plt.text(0.5, 0.5, "No finite data to plot", ha='center', va='center')
 		plt.title(f"Distribution of Relative Gaps (n sampled from [{n_lower},{n_upper}], seeds {seeds[0]}..{seeds[-1]}) - No Data")
-	out_path = os.path.join(PROJECT_ROOT, "results/rel_gap_distribution.png")
+	out_base = os.path.join(PROJECT_ROOT, "results/rel_gap_distribution")
 	plt.tight_layout()
-	plt.savefig(out_path, dpi=150)
-	print(f"Saved plot to {out_path}")
+	# Vector PDF (for LaTeX) and raster PNG (for quick viewing)
+	for ext in ("pdf", "png"):
+		plt.savefig(f"{out_base}.{ext}", dpi=300)
+		print(f"Saved plot to {out_base}.{ext}")
 
 	# Identify seeds with large relative gaps
 	threshold = tol_rel_gap 

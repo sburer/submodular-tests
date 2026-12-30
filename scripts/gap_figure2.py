@@ -190,9 +190,11 @@ def trace_boundary(support_fn, sx, sy, budget=260, eps=0.004):
     return np.array([pts[phi] for phi in sorted(pts)])
 
 
-BODIES = [("relax", "#4C72B0", r"Our relaxation", 0.15),
-          ("tri", "#DD8452", r"$+$ triangle inequalities", 0.30),
-          ("hull", "#55A868", r"Exact convex hull $\mathrm{QPB}_4$", 0.45)]
+# Line styles and shades differ so the figure also reads in black and white.
+BODIES = [("relax", "#2F5597", r"Our relaxation", 0.12),
+          ("tri", "#F4B183", r"$+$ triangle inequalities", 0.45),
+          ("hull", "#1E6B3A", r"Exact convex hull $\mathrm{QPB}_4$", 0.45)]
+STYLES = {"relax": (0, (6, 1.5, 1, 1.5)), "tri": (0, (4, 2)), "hull": "-"}
 
 
 def make_figure(outbase):
@@ -209,10 +211,11 @@ def make_figure(outbase):
     for key, col, lab, al in BODIES:
         P = loop(main[key])
         if key == "tri":
-            ax.plot(P[:, 0], P[:, 1], color=col, lw=2.4, ls=(0, (5, 2)), zorder=5, label=lab)
+            ax.plot(P[:, 0], P[:, 1], color=col, lw=2.4, ls=STYLES[key], zorder=5, label=lab)
             continue
         ax.fill(P[:, 0], P[:, 1], color=col, alpha=al, zorder=1)
-        ax.plot(P[:, 0], P[:, 1], color=col, lw=1.7, zorder=3, label=lab)
+        ax.plot(P[:, 0], P[:, 1], color=col, ls=STYLES[key],
+                lw=3.6 if key == "hull" else 1.7, zorder=3, label=lab)
     ax.axhline(0.0, color="#C44E52", ls="--", lw=1.2, zorder=4)
     ax.axvline(0.0, color="0.5", ls=":", lw=1.0, zorder=1)
     ax.plot(*RELAX_TIP, marker="*", ms=13, color="#4C72B0", mec="k", mew=0.6, zorder=6)
@@ -232,14 +235,14 @@ def make_figure(outbase):
     ax.set_xlabel(r"objective value  $c^{T}x + Q\bullet X$")
     ax.set_ylabel(r"triangle slack  $x_3 + X_{14} - X_{13} - X_{34}$")
     ax.legend(loc="lower left", bbox_to_anchor=(0.0, 1.01), ncol=3, fontsize=8.5,
-              frameon=False, borderaxespad=0.0, handlelength=1.6, columnspacing=1.4)
+              frameon=False, borderaxespad=0.0, handlelength=2.6, columnspacing=1.4)
 
     # ---- inset: what the triangle inequalities leave behind ----------------
     axi = ax.inset_axes([0.575, 0.34, 0.40, 0.50])
     for key, col, lab, al in BODIES:
         P = loop(zoom[key])
         axi.fill(P[:, 0], P[:, 1], color=col, alpha=al, zorder=1)
-        axi.plot(P[:, 0], P[:, 1], color=col, lw=1.4, zorder=3)
+        axi.plot(P[:, 0], P[:, 1], color=col, lw=1.4, ls=STYLES[key], zorder=3)
     axi.axvline(0.0, color="0.5", ls=":", lw=1.0)
     axi.plot(*TRI_TIP, marker="D", ms=4.5, color="#DD8452", mec="k", mew=0.5, zorder=6)
     axi.plot(*HULL_TIP, marker="o", ms=4.5, color="#55A868", mec="k", mew=0.5, zorder=6)
@@ -258,7 +261,7 @@ def make_figure(outbase):
 
     fig.tight_layout()
     for ext in ("pdf", "png"):
-        fig.savefig(f"{outbase}.{ext}", dpi=200, bbox_inches="tight", pad_inches=0.02)
+        fig.savefig(f"{outbase}.{ext}", dpi=300, bbox_inches="tight", pad_inches=0.02)
     return main, zoom
 
 

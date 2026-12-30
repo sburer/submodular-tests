@@ -21,7 +21,7 @@ Run every command from the `scripts/` directory.
 | Paper result | Command | Solvers | Output |
 | --- | --- | --- | --- |
 | Figure 1: nested relaxations for n = 3 (Section 2) | `python tightness_figure.py --outbase ../results/tightness_projection` | Mosek | `results/tightness_projection.pdf`, `.png` |
-| Figure 2: relative-gap distribution, 1,000 instances (Section 5.1) | `python run_tests.py` | Gurobi, Mosek | `results/rel_gap_distribution.png` |
+| Figure 2: relative-gap distribution, 1,000 instances (Section 5.1) | `python run_tests.py` | Gurobi, Mosek | `results/rel_gap_distribution.pdf`, `.png` |
 | Section 5.1: 34,000 fixed-dimension instances, rank and active-set structure | `python run_structure_search.py` | Gurobi, Mosek | printed summary |
 | Tables 2 and 3: three-product pricing (Section 5.2) | `python run_pricing.py` | Mosek; Gurobi for the independent check | printed tables |
 | Table 4: stratified sampling allocation (Section 5.3) | `python run_allocation.py` | Mosek | printed table |

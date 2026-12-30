@@ -210,31 +210,35 @@ def make_figure(outbase):
     fig, ax = plt.subplots(figsize=(6.0, 6.0))
 
     # Draw the three nested regions, outer to inner.
-    for reg, color, label, alpha in [
-        (upper, "#4C72B0", "Our relaxation", 0.16),
-        (rlt,   "#DD8452", "PSD + full McCormick", 0.28),
-        (cp,    "#55A868", "Exact convex hull", 0.55),
+    # Line styles and shades differ so the figure also reads in black and white.
+    for reg, color, alpha, ls, lw in [
+        (upper, "#2F5597", 0.14, "-", 1.4),
+        (rlt,   "#C55A11", 0.30, (0, (5, 2)), 1.6),
+        (cp,    "#1E6B3A", 0.50, "-", 2.2),
     ]:
         loop = np.vstack([reg, reg[0]])
         ax.fill(loop[:, 0], loop[:, 1], color=color, alpha=alpha, zorder=1)
-        ax.plot(loop[:, 0], loop[:, 1], color=color, lw=1.6, zorder=2, label=label)
+        ax.plot(loop[:, 0], loop[:, 1], color=color, lw=lw, ls=ls, zorder=2)
+
+    # Label the regions directly instead of using a color-keyed legend.
+    ax.text(0.76, 0.76, "Exact convex hull", ha="center", va="center", zorder=5)
+    arrow = dict(arrowstyle="->", lw=0.9, color="black")
+    ax.annotate("Full SDP-RLT relaxation", xy=(0.535, 0.545), xytext=(0.24, 0.30),
+                arrowprops=arrow, zorder=5)
+    ax.annotate("Our relaxation", xy=(0.41, 0.77), xytext=(0.24, 1.0),
+                arrowprops=arrow, zorder=5)
 
     ax.set_xlabel(r"$X_{12} + X_{13}$")
     ax.set_ylabel(r"$X_{13} + X_{23}$")
     ax.set_aspect("equal")
     ax.set_xlim(0.2, 1.4)
     ax.set_ylim(0.2, 1.4)
-    # Legend order: tightest (CP) -> middle (RLT) -> loosest (upper); reverse
-    # of the draw order above, which is outer-to-inner for correct layering.
-    handles, labels = ax.get_legend_handles_labels()
-    ax.legend(handles[::-1], labels[::-1], loc="upper left",
-              bbox_to_anchor=(0.02, 0.96), fontsize=8, framealpha=0.95)
     ax.set_title(r"Projection to $(X_{12}+X_{13},\,X_{13}+X_{23})$", pad=12)
     fig.tight_layout()
     # Save both a vector PDF (for LaTeX) and a raster PNG (for quick viewing),
     # cropped tightly to the drawn content with no extra whitespace.
     for ext in ("pdf", "png"):
-        fig.savefig(f"{outbase}.{ext}", dpi=200, bbox_inches="tight", pad_inches=0)
+        fig.savefig(f"{outbase}.{ext}", dpi=300, bbox_inches="tight", pad_inches=0)
     return upper, rlt, cp
 
 
